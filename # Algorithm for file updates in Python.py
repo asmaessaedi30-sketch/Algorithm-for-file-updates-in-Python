@@ -1,24 +1,32 @@
 # Algorithm for file updates in Python
+import os.path
 
-"""" Project Descrption: 
-Limit access to restricted content to specific IP addresses.
- The allowed IP addresses are listed in the allow_file.txt file, while the restricted IP addresses are listed in a separate remove file. 
- As a security professional, I created an algorithm to automate updating allow_file.txt and removing the IP addresses that should no longer have access."""
+# 1. Define the files
+allow_file = "allow_list.txt"
+remove_file = "remove_list.txt"  # Now reading from a file
 
-# 1. Define the files and IPs to remove
-import_file = "allow_list.txt"
-remove_list = ["192.168.0.10", "10.10.10.25"]
+# 1b. Check if the main file exists before proceeding,
+if not os.path.exists(allow_file):
+    print(f"Error: The file '{allow_file}' does not exist.")
+    exit()
 
-# 2. Open and read the allow list file
-with open(import_file, "r") as file:
-    # Read file and convert to string
+# 2. Read the list of IPs to remove FROM A FILE
+if os.path.exists(remove_file):
+    with open(remove_file, "r") as file:
+        remove_list = file.read().split()
+else:
+    print(f"Note: '{remove_file}' not found. No IPs to remove.")
+    remove_list = []
+
+# 3. Open and read the allow list file
+with open(allow_file, "r") as file:
     ip_addresses_str = file.read()
 
-# 3. Convert the string to a list
+# 4. Convert the string to a list
 ip_addresses_list = ip_addresses_str.split()
 print(f"Original list: {ip_addresses_list}")
 
-# 4. Iterate and remove IPs
+# 5. Iterate and remove IPs
 ips_removed = []
 for element in remove_list:
     if element in ip_addresses_list:
@@ -28,12 +36,12 @@ for element in remove_list:
     else:
         print(f"IP not found in list: {element}")
 
-# 5. Convert list back to string (one IP per line)
+# 6. Convert the list back to a string (one IP per line)
 updated_ip_string = "\n".join(ip_addresses_list)
 
-# 6. Write the updated list back to the file
-with open(import_file, "w") as file:
+# 7. Write the updated list back to the file
+with open(allow_file, "w") as file:
     file.write(updated_ip_string)
 
 print(f"\nUpdate complete. Removed IPs: {ips_removed}")
-print(f"Final list written to file: {ip_addresses_list}")
+print(f"Final list: {ip_addresses_list}")
